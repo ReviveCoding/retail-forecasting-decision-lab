@@ -346,11 +346,13 @@ def apply_guarded_gpu_residual_stage(
     tree_guard_metric = _coverage_metric_row("gpu_base_tree_guard", y_guard, base_guard, device="cpu")
     guarded_guard_metric = _coverage_metric_row("guarded_gpu_guard", y_guard, pred_guarded_guard, device=device)
 
+    caps = {
+        q: (float(np.quantile(guard_under, q)), float(np.quantile(guard_over, q)))
+        for q in (0.75, 0.90, 0.95, 1.00)
+    }
     for abc_alpha in [0.0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.75, 1.00]:
         for abc_beta in [0.0, 0.05, 0.10, 0.20, 0.30, 0.50]:
-            for abc_cap_q in [0.75, 0.90, 0.95, 1.00]:
-                under_cap = float(np.quantile(guard_under, abc_cap_q))
-                over_cap = float(np.quantile(guard_over, abc_cap_q))
+            for abc_cap_q, (under_cap, over_cap) in caps.items():
                 pred_abc_guard = np.clip(
                     pred_guarded_guard
                     + float(abc_alpha) * np.minimum(guard_under, under_cap)
