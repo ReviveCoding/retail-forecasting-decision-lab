@@ -14,8 +14,8 @@ def validate_panel_schema(panel: pd.DataFrame) -> dict:
     null_counts = {c: int(panel[c].isna().sum()) for c in panel.columns if c in REQUIRED_PANEL_COLUMNS}
     date_gaps = 0
     if 'item_store_id' in panel.columns and 'date' in panel.columns:
-        for _, g in panel.groupby('item_store_id'):
-            diffs = g.sort_values('date')['date'].diff().dropna().dt.days
+        for _, dates in panel.groupby('item_store_id')['date']:
+            diffs = dates.sort_values().diff().dropna().dt.days
             date_gaps += int((diffs > 1).sum())
     return {
         'n_rows': int(len(panel)),
