@@ -74,19 +74,8 @@ def build_ab_style_readout(
         })
     return pd.DataFrame(rows)
 
-def build_gpu_ab_style_readout(
-    detail: pd.DataFrame,
-    available_policies: Collection[str],
-    experiment: Mapping[str, Any],
-    seed: int,
-) -> pd.DataFrame | None:
-    """Compare the highest-priority available GPU policy using the same experiment settings.
-
-    Policy priority is explicit to keep comparisons stable across runs. In
-    particular, use the configured lead time, stock factor, and bootstrap
-    budget instead of relying on the default values of the base readout.
-    """
-    treatment = next(
+def gpu_comparison_policy(available_policies: Collection[str]) -> str | None:
+    return next(
         (
             policy
             for policy in (
@@ -99,6 +88,21 @@ def build_gpu_ab_style_readout(
         ),
         None,
     )
+
+
+def build_gpu_ab_style_readout(
+    detail: pd.DataFrame,
+    available_policies: Collection[str],
+    experiment: Mapping[str, Any],
+    seed: int,
+) -> pd.DataFrame | None:
+    """Compare the highest-priority available GPU policy using the same experiment settings.
+
+    Policy priority is explicit to keep comparisons stable across runs. In
+    particular, use the configured lead time, stock factor, and bootstrap
+    budget instead of relying on the default values of the base readout.
+    """
+    treatment = gpu_comparison_policy(available_policies)
     if treatment is None:
         return None
 
