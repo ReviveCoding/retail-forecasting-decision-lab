@@ -20,8 +20,8 @@ from src.models.forecast_uncertainty import add_candidate_forecast_uncertainty
 from src.models.torch_guarded_residual_corrector import apply_guarded_gpu_residual_stage
 from src.evaluation.forecast_metrics import evaluate_forecasts
 from src.evaluation.bias_metrics import evaluate_bias_by_slice
-from src.simulation.inventory_policy import simulate_inventory_policies
-from src.experiments.ab_style_measurement import build_ab_style_readout, build_gpu_ab_style_readout
+from src.simulation.inventory_policy import inventory_outputs
+from src.experiments.ab_style_measurement import build_ab_style_readout, build_gpu_ab_style_readout, gpu_comparison_policy
 from src.experiments.causal_event_study import lightweight_event_residual_readout
 from src.explainability.explanation_generator import generate_explanations
 from src.explainability.grounding_evaluator import evaluate_explanation_grounding
@@ -158,9 +158,22 @@ def main():
         inv_pred_cols["learned_abc_gpu_residual_policy"] = "order_signal_learned_abc_gpu_residual"
     if "order_signal_learned_abc_release_safe" in test.columns:
         inv_pred_cols["learned_abc_release_safe_policy"] = "order_signal_learned_abc_release_safe"
-    inv_detail, inv_summary = simulate_inventory_policies(
+    detail_rows = int(inv_cfg.get('detail_sample_rows', 5000))
+    ab_lead = exp_cfg.get('lead_time', 7)
+    ab_factor = exp_cfg.get('safety_stock_factor', 0.5)
+    comparison_policies = {
+        exp_cfg.get('control_policy', 'tree_ensemble_policy'),
+        exp_cfg.get('treatment_policy', 'risk_safe_corrected_policy'),
+    }
+    gpu_treatment = gpu_comparison_policy(inv_pred_cols)
+    if gpu_treatment is not None:
+        comparison_policies.update(('tree_ensemble_policy', gpu_treatment))
+    inv_sample, ab_detail, inv_summary, full_detail = inventory_outputs(
         test,
         pred_cols=inv_pred_cols,
+        sample_rows=detail_rows,
+        comparison_keys={(p, ab_lead, ab_factor) for p in comparison_policies},
+        write_full=bool(inv_cfg.get("write_detail_outputs", False)),
         lead_times=tuple(inv_cfg.get('lead_times', [1, 3, 7, 14])),
         safety_factors=tuple(inv_cfg.get('safety_stock_factors', [0.0, 0.5, 1.0])),
         holding_cost=inv_cfg.get('holding_cost_per_unit', 0.25),
@@ -168,15 +181,14 @@ def main():
         labor_units_per_demand_unit=inv_cfg.get('labor_units_per_demand_unit', 0.02),
     )
     write_table(inv_summary, out_dir / 'inventory_policy_summary.csv')
-    detail_rows = int(inv_cfg.get('detail_sample_rows', 5000))
-    write_table(inv_detail.head(detail_rows), out_dir / 'inventory_policy_detail_sample.csv')
-    if bool(inv_cfg.get('write_detail_outputs', False)):
-        write_table(inv_detail, out_dir / 'inventory_policy_detail.csv')
-    write_table(inv_detail[['forecast_model','lead_time','safety_stock_factor','demand_recall','inventory_precision','demand_coverage_f1']].head(detail_rows), out_dir / 'demand_coverage_metrics_sample.csv')
+    write_table(inv_sample, out_dir / 'inventory_policy_detail_sample.csv')
+    if full_detail is not None:
+        write_table(full_detail, out_dir / 'inventory_policy_detail.csv')
+    write_table(inv_sample[['forecast_model','lead_time','safety_stock_factor','demand_recall','inventory_precision','demand_coverage_f1']].head(detail_rows), out_dir / 'demand_coverage_metrics_sample.csv')
     write_table(test.head(detail_rows), out_dir / 'corrected_forecasts_sample.csv')
 
     ab = build_ab_style_readout(
-        inv_detail,
+        ab_detail,
         control=exp_cfg.get('control_policy', 'tree_ensemble_policy'),
         treatment=exp_cfg.get('treatment_policy', 'risk_safe_corrected_policy'),
         lead_time=exp_cfg.get('lead_time', 7),
@@ -186,7 +198,7 @@ def main():
         unit_type=exp_cfg.get('unit_type', 'item-store-week'),
     )
     write_table(ab, out_dir / 'ab_test_summary.csv')
-    ab_gpu = build_gpu_ab_style_readout(inv_detail, inv_pred_cols, exp_cfg, seed)
+    ab_gpu = build_gpu_ab_style_readout(ab_detail, inv_pred_cols, exp_cfg, seed)
     if ab_gpu is not None:
         write_table(ab_gpu, out_dir / "ab_test_gpu_guarded_summary.csv")
 

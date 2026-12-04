@@ -5,8 +5,7 @@ import pandas as pd
 from .demand_coverage_metrics import add_demand_coverage_metrics
 
 
-def simulate_inventory_policies(test_df: pd.DataFrame, pred_cols: dict[str,str], lead_times=(1,3,7), safety_factors=(0.0,0.5,1.0), holding_cost=0.25, lost_sales_cost=1.0, labor_units_per_demand_unit=0.02) -> tuple[pd.DataFrame, pd.DataFrame]:
-    detail_rows = []
+def _inventory_chunks(test_df: pd.DataFrame, pred_cols: dict[str,str], lead_times=(1,3,7), safety_factors=(0.0,0.5,1.0), holding_cost=0.25, lost_sales_cost=1.0, labor_units_per_demand_unit=0.02):
     for policy_name, pred_col in pred_cols.items():
         if pred_col not in test_df.columns:
             continue
@@ -29,10 +28,13 @@ def simulate_inventory_policies(test_df: pd.DataFrame, pred_cols: dict[str,str],
                 tmp['total_cost'] = tmp['holding_cost'] + tmp['lost_sales_proxy']
                 tmp['labor_planning_error_proxy'] = (tmp['forecast_demand'] - tmp['actual_demand']).abs() * labor_units_per_demand_unit
                 tmp = add_demand_coverage_metrics(tmp)
-                detail_rows.append(tmp)
-    detail = pd.concat(detail_rows, ignore_index=True) if detail_rows else pd.DataFrame()
+                yield tmp
+
+
+
+def _summarize(detail):
     if detail.empty:
-        return detail, pd.DataFrame()
+        return pd.DataFrame()
     summary = detail.groupby(['forecast_model','lead_time','safety_stock_factor'], as_index=False).agg(
         n_obs=('actual_demand','size'),
         stockout_rate=('stockout_flag','mean'),
@@ -46,4 +48,48 @@ def simulate_inventory_policies(test_df: pd.DataFrame, pred_cols: dict[str,str],
         inventory_precision=('inventory_precision','mean'),
         demand_coverage_f1=('demand_coverage_f1','mean'),
     )
-    return detail, summary
+    return summary
+
+
+
+def inventory_outputs(test_df, pred_cols, *, sample_rows, comparison_keys, write_full=False, **settings):
+    """Collect only requested detail rows; duplicate combinations retain their full weight."""
+    if write_full or sample_rows < 0:
+        detail, summary = simulate_inventory_policies(test_df, pred_cols, **settings)
+        return detail.head(sample_rows), detail, summary, detail if write_full else None
+
+    aggregates = {}
+    sample, comparisons = [], []
+    remaining = sample_rows
+    empty = pd.DataFrame()
+    for chunk in _inventory_chunks(test_df, pred_cols, **settings):
+        empty = chunk.iloc[:0].copy()
+        if chunk.empty:
+            continue
+        key = tuple(chunk[col].iat[0] for col in ("forecast_model", "lead_time", "safety_stock_factor"))
+        if remaining > 0:
+            take = min(len(chunk), remaining)
+            sample.append(chunk.iloc[:take].copy())
+            remaining -= take
+        if key in comparison_keys:
+            comparisons.append(chunk)
+        # Rows for a repeated policy/lead/factor are identical by construction.
+        # Reuse its means, including pandas' per-column handling of missing values.
+        if key in aggregates:
+            aggregates[key].loc[:, "n_obs"] += len(chunk)
+        else:
+            aggregates[key] = _summarize(chunk)
+    def collect(parts):
+        return pd.concat(parts, ignore_index=True) if parts else empty
+
+    summaries = [aggregates[key] for key in sorted(aggregates)]
+    return collect(sample), collect(comparisons), (
+        pd.concat(summaries, ignore_index=True) if summaries else pd.DataFrame()
+    ), None
+
+
+def simulate_inventory_policies(test_df: pd.DataFrame, pred_cols: dict[str,str], lead_times=(1,3,7), safety_factors=(0.0,0.5,1.0), holding_cost=0.25, lost_sales_cost=1.0, labor_units_per_demand_unit=0.02) -> tuple[pd.DataFrame, pd.DataFrame]:
+    chunks = list(_inventory_chunks(test_df, pred_cols, lead_times, safety_factors,
+                                    holding_cost, lost_sales_cost, labor_units_per_demand_unit))
+    detail = pd.concat(chunks, ignore_index=True) if chunks else pd.DataFrame()
+    return detail, _summarize(detail)
