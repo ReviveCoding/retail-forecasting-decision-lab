@@ -43,6 +43,9 @@ def _legacy_to_nested(cfg: dict[str, Any]) -> dict[str, Any]:
 
 def load_pipeline_config(path: str | Path) -> dict[str, Any]:
     cfg = _legacy_to_nested(load_yaml(path))
+    data = cfg.get("data", {})
+    if "m5_zip_path" in data and "m5_path" not in data:
+        data["m5_path"] = data["m5_zip_path"]
     defaults = load_yaml(Path("configs/pipeline.yaml")) if Path("configs/pipeline.yaml").exists() else {}
     defaults = _legacy_to_nested(defaults) if defaults else {}
     merged = _merge_dict(defaults, cfg) if defaults else cfg
