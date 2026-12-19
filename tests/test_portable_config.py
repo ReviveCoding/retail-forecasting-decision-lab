@@ -35,3 +35,19 @@ def test_custom_yaml_path_wins_without_environment_override(monkeypatch, tmp_pat
     custom.write_text("data:\n  m5_path: data/custom/m5.zip\n", encoding="utf-8")
     cfg = load_pipeline_config(custom)
     assert cfg["data"]["m5_path"] == "data/custom/m5.zip"
+
+def test_legacy_zip_path_precedes_current_defaults(tmp_path, monkeypatch):
+    monkeypatch.delenv("M5_DATA_PATH", raising=False)
+    for text in ("m5_zip_path: custom.zip", "data:\n  m5_zip_path: custom.zip"):
+        config = tmp_path / "legacy.yaml"
+        config.write_text(text, encoding="utf-8")
+        assert load_pipeline_config(config)["data"]["m5_path"] == "custom.zip"
+    monkeypatch.setenv("M5_DATA_PATH", "override.zip")
+    assert load_pipeline_config(config)["data"]["m5_path"] == "override.zip"
+
+
+def test_current_path_precedes_legacy_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("M5_DATA_PATH", raising=False)
+    config = tmp_path / "mixed.yaml"
+    config.write_text("data:\n  m5_zip_path: old.zip\n  m5_path: new.zip", encoding="utf-8")
+    assert load_pipeline_config(config)["data"]["m5_path"] == "new.zip"

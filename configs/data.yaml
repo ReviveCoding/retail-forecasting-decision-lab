@@ -1,7 +1,7 @@
 # Unified pipeline config for Retail Forecasting Lab.
 # Edit this single file for local runs. Keep sample_mode=true for the first run.
 data:
-  m5_zip_path: /mnt/data/m5-forecasting-accuracy.zip
+  m5_zip_path: data/raw/m5-forecasting-accuracy.zip
   sample_mode: true
   n_items: 30
   n_stores: 2
