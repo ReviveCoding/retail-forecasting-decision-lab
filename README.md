@@ -150,3 +150,5 @@ Key outputs:
 Current decision: `ITERATE`. The learned ABC forecast improves WAPE versus the tree baseline, and the release-safe policy passes stockout, overstock, total-cost, and worst-slice guardrails. The remaining iteration item is the under-forecast guardrail.
 
 Claim boundary: this is an offline public-data decision artifact. Inventory impacts use synthetic/proxy overlays.
+
+[Technical report](TECHNICAL_REPORT.md)
