@@ -1,0 +1,193 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Residual demand forecasts and the direction of inventory error},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize retail-forecasting-decision-lab}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Residual demand forecasts and the direction of inventory error}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Residual demand forecasts and the direction of inventory error\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A lower absolute error does not guarantee fewer shortfalls. In the integrated retail experiment, the learned correction improves WAPE and RMSE but increases the fraction of observations on which the forecast falls below demand.
+
+\sub{Main finding}
+
+The correction reduces total absolute error but produces more shortfalls. The impact depends on their size and on the price of each missing unit relative to a surplus unit.
+
+\sub{Four time windows}
+
+The integrated PyTorch study allocates 16,127 rows to the base model, 4,033 to residual fitting, 1,680 to guard selection and 1,680 to test. The residual network learns from errors outside the base fit. A separate validation window selects shrinkage and clipping. The final test cannot determine either setting.
+
+For demand $y_t$ and forecast $f_t$, WAPE divides the sum of absolute errors by total demand. The underforecast rate counts observations with $f_t<y_t$ and divides by the number of observations. One large overprediction and several small underpredictions can push the two metrics in opposite directions.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Base, residual and corrected forecasts & WAPE and shortfall frequency & Integrated test \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/tree/4d446fbd6372af6fd50527aa00ff05ddc0000922}{\texttt{4d446fbd6372}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Integrated test}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4051\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.20362\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.18594\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.20534\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Forecast & \bfseries\color{Teal} WAPE & \bfseries\color{Teal} RMSE & \bfseries\color{Teal} Underforecast rate \\
+\midrule
+Base tree & 0.754965 & 2.80524 & 35.77\% \\
+Raw residual & 0.743067 & 3.04435 & 52.02\% \\
+Guarded residual & 0.734004 & 2.80080 & 41.49\% \\
+Learned ABC correction & 0.722877 & 2.75485 & 42.68\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The last row cuts WAPE by 4.25\% relative to this table's base tree, while underforecast frequency increases by 6.90 percentage points using unrounded rates.
+
+\sub{Numerical check}
+
+\mathline{100(1-0.722877/0.754965)\approx4.25\%}
+
+The guarded residual decreases WAPE and almost matches the base RMSE. The raw residual has lower WAPE than the base but higher RMSE. A small number of large misses can account for this ordering.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{When a lower WAPE can cost more}
+
+Write $U=\sum_t(y_t-f_t)_+$ and $O=\sum_t(f_t-y_t)_+$. Divide both by the same positive total demand $Y$. Define $A=(U+O)/Y$ and signed underprediction $B=(U-O)/Y$. WAPE equals $A$ in this notation.
+
+\sub{Proposition}
+
+For positive shortage and surplus costs $c_u,c_o$, normalized linear cost depends on both absolute and signed error.
+
+\mathline{\frac{c_u U+c_o O}{Y}=\frac{c_u+c_o}{2}A+\frac{c_u-c_o}{2}B.}
+
+\textbf{Derivation.} Adding and subtracting the definitions gives $U/Y=(A+B)/2$ and $O/Y=(A-B)/2$. Substitute these into total cost. When shortage costs twice as much as surplus, the change is proportional to $3\Delta A+\Delta B$. A higher count of shortfalls alone does not specify the sign of the bias change.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Change in signed error & \bfseries\color{Teal} WAPE change & \bfseries\color{Teal} Cost change at 2 to 1 \\
+\midrule
+0 & \ensuremath{-}0.032088 & \ensuremath{-}0.048132 \\
+0.04 & \ensuremath{-}0.032088 & \ensuremath{-}0.028132 \\
+0.08 & \ensuremath{-}0.032088 & \ensuremath{-}0.008132 \\
+0.1 & \ensuremath{-}0.032088 & 0.001868 \\
+0.14 & \ensuremath{-}0.032088 & 0.021868 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The integrated WAPE change allows an increase in normalized signed error of about 0.0963 before the illustrated linear cost reverses. The actual inventory model can include carryover and lost sales. This calculation does not reconstruct that simulator.
+
+\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+\kicker{Audit unit\quad retail forecast origin}
+
+For every test origin retain demand, forecast and prior inventory. Sum the positive and negative residuals separately and reconcile their total with WAPE before simulating decisions. Verify that the release guard compares the same horizon and control within each run.
+
+\sub{Statistical considerations}
+
+At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
+
+For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
+
+\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
+
+Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
+
+Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
+
+\sub{Policy decision}
+
+The separate release comparison uses {\small\texttt{tree\_ensemble}} as its control. Its WAPE improvement is 7.75\%, with a relative increase in underforecast frequency of 26.46\%. The latter fails its guard. Simulated stockouts decline slightly while total cost rises about 0.66\%. The recorded decision remains {\small\texttt{ITERATE}}. Match the control names and test windows before recomputing either percentage. The offline policy replay cannot identify realized intervention effects.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{retail-forecasting-decision-lab}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/reports/gpu_integrated_guarded_residual_report.md}{reports/\allowbreak{}gpu\_\allowbreak{}integrated\_\allowbreak{}guarded\_\allowbreak{}residual\_\allowbreak{}report.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/forecast_metrics.csv}{outputs/\allowbreak{}forecast\_\allowbreak{}metrics.csv}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/gpu_guarded_release_gate.json}{outputs/\allowbreak{}gpu\_\allowbreak{}guarded\_\allowbreak{}release\_\allowbreak{}gate.json}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/ab_test_gpu_guarded_summary.csv}{outputs/\allowbreak{}ab\_\allowbreak{}test\_\allowbreak{}gpu\_\allowbreak{}guarded\_\allowbreak{}summary.csv}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Forecast accuracy measures [M1] aggregate errors at different scales. The target of a point forecast depends on the cost function [M2]. Chronological validation [M3] separates fitting the residual from choosing its permitted range.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://otexts.com/fpp3/accuracy.html}{R. J. Hyndman and G. Athanasopoulos (2021). Evaluating point forecast accuracy. Forecasting: Principles and Practice, 3rd ed., section 5.8.}}
+
+\entry{M2}{\href{https://doi.org/10.1198/jasa.2011.r10138}{T. Gneiting (2011). Making and Evaluating Point Forecasts. JASA. 10.1198/jasa.2011.r10138}}
+
+\entry{M3}{\href{https://otexts.com/fpp3/tscv.html}{R. J. Hyndman and G. Athanasopoulos (2021). Time series cross-validation. Forecasting: Principles and Practice, 3rd ed., section 5.10.}}
+
+\entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab}{ReviveCoding / retail-forecasting-decision-lab}\par}
+
+\end{document}

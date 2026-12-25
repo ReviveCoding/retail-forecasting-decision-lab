@@ -151,4 +151,6 @@ Current decision: `ITERATE`. The learned ABC forecast improves WAPE versus the t
 
 Claim boundary: this is an offline public-data decision artifact. Inventory impacts use synthetic/proxy overlays.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
