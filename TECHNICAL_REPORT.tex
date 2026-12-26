@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize retail-forecasting-decision-lab}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Residual demand forecasts and the direction of inventory error}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Residual demand forecasts and the direction of inventory error\par}
 
@@ -46,11 +52,11 @@
 
 A lower absolute error does not guarantee fewer shortfalls. In the integrated retail experiment, the learned correction improves WAPE and RMSE but increases the fraction of observations on which the forecast falls below demand.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The correction reduces total absolute error but produces more shortfalls. The impact depends on their size and on the price of each missing unit relative to a surplus unit.
 
-\sub{Four time windows}
+\section{Four time windows}
 
 The integrated PyTorch study allocates 16,127 rows to the base model, 4,033 to residual fitting, 1,680 to guard selection and 1,680 to test. The residual network learns from errors outside the base fit. A separate validation window selects shrinkage and clipping. The final test cannot determine either setting.
 
@@ -67,11 +73,41 @@ Base, residual and corrected forecasts & WAPE and shortfall frequency & Integrat
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/tree/4d446fbd6372af6fd50527aa00ff05ddc0000922}{\texttt{4d446fbd6372}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Reconciling absolute error, volume and shortage}
+
+A forecast moves through three distinct operations. A base tree predicts demand. A residual model proposes a signed change. A gate selects the amount to retain using information available before test. The resulting demand forecast may then feed a separate order rule with inventory and buffer assumptions. Preserve both series for a paired comparison.
+
+\subsection{An identity in units of demand}
+
+For actual demand $y_i$ and forecast $f_i$ define missed units $U=\sum_i(y_i-f_i)_+$ and extra units $O=\sum_i(f_i-y_i)_+$. Let $Y=\sum_i y_i>0$ and $b=n^{-1}\sum_i(f_i-y_i)$. The positive and negative parts of a real number yield
+
+\mathline{O+U=Y\,\mathrm{WAPE},\qquad O-U=nb,\qquad U={Y\,\mathrm{WAPE}-nb\over2}.}
+
+Like-for-like comparison of absolute error and signed bias therefore identifies the volume missed if the evaluation demand total is known. Dividing $U$ by $Y$ gives the missed share. By contrast, the probability of any underforecast counts a one-unit and a hundred-unit miss equally. Lower WAPE can occur with a higher frequency of small shortages.
+
+\subsection{The integrated prediction panel}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.18\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Forecast & \bfseries\color{Teal} Rows & \bfseries\color{Teal} WAPE & \bfseries\color{Teal} RMSE & \bfseries\color{Teal} Bias & \bfseries\color{Teal} Shortfalls \\
+\midrule
+Tree & 1680 & 0.7550 & 2.8052 & 0.1415 & 601 \\
+Raw residual & 1680 & 0.7431 & 3.0443 & \ensuremath{-}1.1104 & 874 \\
+Guarded & 1680 & 0.7340 & 2.8008 & \ensuremath{-}0.0811 & 697 \\
+Learned ABC & 1680 & 0.7229 & 2.7549 & \ensuremath{-}0.1568 & 717 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Shortfall counts use the reported underforecast rates times 1,680. Moving from the base to learned correction increases the count from 601 to 717. The raw residual has 874 shortfalls and mean bias \ensuremath{-}1.1104 despite a lower WAPE than the tree. The guard removes much of this directional shift. The learned correction improves the absolute metrics again but has about twice the signed shortfall bias of the guard in magnitude.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -99,7 +135,57 @@ The guarded residual decreases WAPE and almost matches the base RMSE. The raw re
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{When a lower WAPE can cost more}
+
+
+\section{Demand coverage under the earlier policies}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.11\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Series & \bfseries\color{Teal} WAPE & \bfseries\color{Teal} Recall & \bfseries\color{Teal} Precision & \bfseries\color{Teal} F1 & \bfseries\color{Teal} Under & \bfseries\color{Teal} Over \\
+\midrule
+tree & 0.784 & 0.694 & 0.592 & 0.639 & 1147.3 & 1790.4 \\
+release safe GPU & 0.794 & 0.703 & 0.586 & 0.639 & 1113.9 & 1863.0 \\
+corrected & 0.760 & 0.663 & 0.611 & 0.636 & 1264.0 & 1584.7 \\
+guarded GPU & 0.734 & 0.615 & 0.638 & 0.626 & 1444.0 & 1307.8 \\
+moving average & 0.747 & 0.602 & 0.633 & 0.617 & 1491.7 & 1308.4 \\
+seasonal naive & 0.900 & 0.494 & 0.556 & 0.523 & 1898.0 & 1477.0 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+This is the separate coverage file. Its tree WAPE is approximately 0.784, whereas the integrated tree records 0.755. Distinguish the two denominators and model versions. Under and over are quantities in the underlying demand units. For nonnegative orders the matched quantity is $M=\sum_i\min(y_i,f_i)$. Recall is $M/Y$ and precision is $M/\sum f_i$. Since $Y=M+U$ and $\sum f_i=M+O$, their harmonic mean is
+
+\mathline{F_{\rm coverage}={2M\over2M+U+O}.}
+
+Holding total absolute error fixed, lower matched volume reduces this fraction. This explains why a guard that suppresses surplus may lower recall even as precision rises. The earlier tree has about 1,147 missed units and 1,790 excess units. The release-safe residual recovers about 33 of those missed units and adds about 73 excess units. With cost $c_uU+c_oO$, the larger forecast breaks even on these totals only when $c_u/c_o$ is roughly 2.2.
+
+\subsection{From a prediction to simulated inventory}
+
+For stock on hand $I_t$, deliveries $Q_t$ and realized demand $D_t$, the lost-sales balance is $I_{t+1}=(I_t+Q_t-D_t)_+$. A shortage is $(D_t-I_t-Q_t)_+$. The same forecast errors can generate different costs when they occur before a replenishment or in a full store. For this reason inventory replay needs identical initial stock, delivery lags, demand and cost parameters in both arms. The higher recorded cost precludes a decision based solely on lower WAPE.
+
+\section{A second policy readout with explicit cluster counts}
+
+The offline A/B CSV contains 300 units in 60 clusters for each policy metric. It compares the tree ensemble policy with the learned release-safe policy. The stored estimates below are reproduced separately from the model-selection summary. The file has its own aggregation and interval fields.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38917\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.19736\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.19736\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.21612\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Metric & \bfseries\color{Teal} Control & \bfseries\color{Teal} Treatment & \bfseries\color{Teal} Change \\
+\midrule
+Stockout indicator & 0.11000 & 0.10802 & \ensuremath{-}0.00198 \\
+Service level & 0.97234 & 0.97295 & +0.00061 \\
+Total cost & 0.93386 & 0.94084 & +0.00698 \\
+Demand coverage F1 & 0.39225 & 0.39105 & \ensuremath{-}0.00120 \\
+Inventory precision & 0.34468 & 0.34267 & \ensuremath{-}0.00201 \\
+Overstock units & 3.06512 & 3.10659 & +0.04147 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The relative increase in this cost row is about 0.747\%. That differs from the approximately 0.66\% summary elsewhere in the release record. Both have the same direction. Treating them as identical estimates would require reconciliation of the source windows, cluster weights and cost aggregation. The smaller reported number cannot be obtained by rounding the printed A/B means.
+
+The stored cost interval runs from roughly 0.00257 to 0.01295 and the overstock interval from 0.01877 to 0.06802. The point estimates support a concrete explanation for the tradeoff. Carrying more units can lower stockout incidence and still raise total cost. A causal decomposition would require a replay that changes only the inventory charge while holding fulfillment fixed.
+
+\section{When a lower WAPE can cost more}
 
 Write $U=\sum_t(y_t-f_t)_+$ and $O=\sum_t(f_t-y_t)_+$. Divide both by the same positive total demand $Y$. Define $A=(U+O)/Y$ and signed underprediction $B=(U-O)/Y$. WAPE equals $A$ in this notation.
 
@@ -128,35 +214,27 @@ For positive shortage and surplus costs $c_u,c_o$, normalized linear cost depend
 
 The integrated WAPE change allows an increase in normalized signed error of about 0.0963 before the illustrated linear cost reverses. The actual inventory model can include carryover and lost sales. This calculation does not reconstruct that simulator.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad retail forecast origin}
 
 For every test origin retain demand, forecast and prior inventory. Sum the positive and negative residuals separately and reconcile their total with WAPE before simulating decisions. Verify that the release guard compares the same horizon and control within each run.
 
-\sub{Statistical considerations}
-
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
-
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
-
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
 \sub{Policy decision}
 
 The separate release comparison uses {\small\texttt{tree\_ensemble}} as its control. Its WAPE improvement is 7.75\%, with a relative increase in underforecast frequency of 26.46\%. The latter fails its guard. Simulated stockouts decline slightly while total cost rises about 0.66\%. The recorded decision remains {\small\texttt{ITERATE}}. Match the control names and test windows before recomputing either percentage. The offline policy replay cannot identify realized intervention effects.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{retail-forecasting-decision-lab}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/README.md}{Project documentation}}
 
@@ -168,13 +246,29 @@ The separate release comparison uses {\small\texttt{tree\_ensemble}} as its cont
 
 \entry{R5}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/ab_test_gpu_guarded_summary.csv}{outputs/\allowbreak{}ab\_\allowbreak{}test\_\allowbreak{}gpu\_\allowbreak{}guarded\_\allowbreak{}summary.csv}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/reports/model_selection_frontier_report.md}{reports/\allowbreak{}model\_\allowbreak{}selection\_\allowbreak{}frontier\_\allowbreak{}report.md}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/gpu_integrated_metrics.csv}{outputs/\allowbreak{}gpu\_\allowbreak{}integrated\_\allowbreak{}metrics.csv}}
+
+\entry{E3}{\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab/blob/4d446fbd6372af6fd50527aa00ff05ddc0000922/outputs/demand_coverage_metrics.csv}{outputs/\allowbreak{}demand\_\allowbreak{}coverage\_\allowbreak{}metrics.csv}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Forecast accuracy measures [M1] aggregate errors at different scales. The target of a point forecast depends on the cost function [M2]. Chronological validation [M3] separates fitting the residual from choosing its permitted range.
 
+
+
+\textsf{\color{Teal}[S1]} A linear shortage-versus-surplus comparison provides a conditional break-even rule. Inventory costs also depend on the path of past orders.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://otexts.com/fpp3/accuracy.html}{R. J. Hyndman and G. Athanasopoulos (2021). Evaluating point forecast accuracy. Forecasting: Principles and Practice, 3rd ed., section 5.8.}}
 
@@ -184,9 +278,15 @@ Forecast accuracy measures [M1] aggregate errors at different scales. The target
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://www.ijcai.org/Proceedings/01/Papers/133.pdf}{Charles Elkan (2001). The foundations of cost-sensitive learning. IJCAI, 973-978.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/retail-forecasting-decision-lab}{ReviveCoding / retail-forecasting-decision-lab}\par}
 
